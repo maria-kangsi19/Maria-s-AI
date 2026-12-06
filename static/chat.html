@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="card chat">
+  <header>
+    <img src="/static/avatar.png" alt="">
+    <h1>Ask about me</h1>
+    <a href="/">Home</a>
+  </header>
+  <div id="messages" aria-live="polite">
+    <div class="msg bot">Hello! 🌸 Ask me about my experience, skills or projects.</div>
+  </div>
+  <form id="form">
+    <input id="q" placeholder="Type your question" aria-label="Your question" maxlength="500" autocomplete="off" required>
+    <button class="btn" id="send">Send</button>
+  </form>
+</main>
+<script>
+const form = document.getElementById("form");
+const q = document.getElementById("q");
+const send = document.getElementById("send");
+const messages = document.getElementById("messages");
+
+function addMessage(text, who) {
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  return div;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const question = q.value.trim();
+  if (!question || send.disabled) return;
+  addMessage(question, "user");
+  q.value = "";
+  send.disabled = true;
+  const reply = addMessage("Thinking...", "bot");
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    if (!res.ok) throw new Error(res.status);
+    reply.textContent = (await res.json()).answer;
+  } catch (err) {
+    reply.textContent = "Something went wrong. Please try again.";
+  }
+  send.disabled = false;
+  messages.scrollTop = messages.scrollHeight;
+});
+</script>
+</body>
+</html>
