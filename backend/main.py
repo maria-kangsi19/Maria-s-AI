@@ -168,11 +168,13 @@ def home():
 @app.get("/chat")
 def chat_page():
     return FileResponse(STATIC / "chat.html")
+
+resume_path = Path(__file__).parent / "Resume.pdf"
+if not resume_path.exists():
+    raise FileNotFoundError("Resume.pdf not found")
+
+resume_data = parse_resume(read_pdf(resume_path))
+
 @app.post("/chat")
-def chat(request:chatreq):
-    resume_text = read_pdf(Path("Resume.pdf"))
-    resume= parse_resume(resume_text)
-    answer=askAI(request.question,resume)
-    return {
-        "answer":answer
-    }
+def chat(request: chatreq):
+    return {"answer": askAI(request.question, resume_data)}
